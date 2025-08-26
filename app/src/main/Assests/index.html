@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Omhwi - Event Booking Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Define CSS variables for primary colors */
+        :root {
+            --color-primary-dark: #4a00e0; /* Darker end of the gradient for text */
+            --color-primary-light: #8e2de2; /* Lighter end of the gradient */
+        }
+
+        /* Custom styles to match the provided image and enhance Tailwind */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f9fafb; /* Light background as per image */
+            padding-top: 80px; /* Add padding to body to prevent content from being hidden behind sticky header */
+        }
+        .bg-primary {
+            /* Adjusted to a new purple-blue gradient */
+            background: linear-gradient(90deg, var(--color-primary-dark), var(--color-primary-light));
+        }
+        .text-primary { /* Corrected definition for text color */
+            color: var(--color-primary-dark);
+        }
+        .search-bar-input {
+            border-radius: 9999px; /* Full rounded */
+            padding: 10px 15px;
+            width: 100%; /* Make it full width within its container */
+            border: 2px solid #000; /* Black border as per image */
+            outline: none; /* Remove default outline */
+        }
+        .search-bar-button {
+            border: none;
+            background: transparent;
+            color: #fff; /* White color for icon */
+            cursor: pointer;
+        }
+        .filter-input {
+            border: 2px solid #ff4081; /* Pink border as per image */
+            border-radius: 9999px; /* Full rounded */
+            padding: 10px 15px;
+            width: 100%; /* Full width within its container */
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.2); /* Semi-transparent white for filters */
+            color: #fff; /* White text for filters */
+            appearance: none; /* Remove default select arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        /* Style for date input placeholder/text color */
+        .filter-input[type="date"]::-webkit-datetime-edit-text,
+        .filter-input[type="date"]::-webkit-datetime-edit-month-field,
+        .filter-input[type="date"]::-webkit-datetime-edit-day-field,
+        .filter-input[type="date"]::-webkit-datetime-edit-year-field {
+            color: #fff; /* Make text white */
+        }
+        .filter-input[type="date"]::-webkit-input-placeholder {
+            color: rgba(255, 255, 255, 0.7); /* Placeholder color */
+        }
+        .filter-input[type="date"] {
+            color: #fff; /* Ensure text is white after selection */
+        }
+        /* Style for number input placeholder/text color */
+        .filter-input[type="number"]::-webkit-input-placeholder {
+            color: rgba(255, 255, 255, 0.7); /* Placeholder color */
+        }
+        .filter-input[type="number"] {
+            color: #fff; /* Ensure text is white after input */
+        }
+
+        .filter-input option {
+            background-color: #78ffbf; /* Background for dropdown options */
+            color: #333;
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 9999px; /* Full rounded */
+            color: #fff;
+            text-transform: capitalize;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: filter 0.3s ease, transform 0.2s ease;
+            white-space: nowrap; /* Prevent text wrapping */
+        }
+        .category-badge:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+        /* Active category badge style */
+        .category-badge.active {
+            background: linear-gradient(90deg, #a8ff78, #78ffbf);
+            color: #fff;
+        }
+        .event-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+        .event-card img {
+            width: 100%;
+            height: 220px; /* Fixed height for consistency */
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .event-card:hover img {
+            transform: scale(1.05);
+        }
+        .discount-tag {
+            position: absolute;
+            top: 10px;
+            left: 0; /* Align to left edge */
+            background: #ff4081; /* Pink color */
+            color: #fff;
+            padding: 5px 10px;
+            font-weight: bold;
+            border-radius: 0 5px 5px 0; /* Rounded on right side only */
+            z-index: 10;
+        }
+        /* Special offer badge for the middle card */
+        .special-offer-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #FFD700; /* Gold color */
+            color: #333; /* Dark text for contrast */
+            padding: 5px 10px;
+            font-weight: bold;
+            border-radius: 9999px; /* Fully rounded */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        /* Mobile navigation toggle */
+        .mobile-nav-toggle {
+            display: none; /* Hidden by default */
+        }
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        /* Style for the "What's New" cards */
+        .whats-new-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%; /* Ensure cards take full height of grid cell */
+        }
+        .whats-new-card img {
+            width: 100%;
+            height: 150px; /* Fixed height for images in "What's New" cards */
+            object-fit: cover;
+        }
+        .whats-new-card .overlay-text {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+        }
+        .whats-new-card .overlay-text h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .whats-new-card .overlay-text p {
+            font-size: 0.875rem;
+        }
+        .whats-new-card .book-now-btn {
+            background-color: #ff4081; /* Pink button */
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 9999px;
+            font-weight: 600;
+            margin-top: 10px;
+            align-self: flex-start; /* Align button to start of flex container */
+        }
+        .whats-new-card .trip-com-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .popular-venue-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .popular-venue-card:hover {
+            transform: translateY(-5px);
+        }
+        .popular-venue-card img {
+            width: 100%;
+            height: 180px; /* Fixed height for popular venue images */
+            object-fit: cover;
+        }
+        .popular-venue-card .rating-stars {
+            color: #FFD700; /* Gold for stars */
+        }
+        .popular-venue-card .price-info {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+        }
+        .popular-venue-card .read-reviews-link {
+            color: var(--color-primary-dark);
+            font-weight: 500;
+        }
+        .popular-city-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .popular-city-card:hover {
+            transform: translateY(-5px);
+        }
+        .popular-city-card img {
+            width: 100%;
+            height: 150px; /* Fixed height for city images */
+            object-fit: cover;
+        }
+        /* Styles for the new event cards */
+        .event-listing-card {
+            background-color: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            position: relative; /* For absolute positioning of tags */
+        }
+        .event-listing-card:hover {
+            transform: translateY(-5px);
+        }
+        .event-listing-card img {
+            width: 100%;
+            height: 180px; /* Consistent image height */
+            object-fit: cover;
+        }
+        .event-listing-card .event-rating-stars {
+            color: #FFD700; /* Gold for stars */
+        }
+        .event-listing-card .event-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #333;
+        }
+        .event-listing-card .view-details-btn {
+            background-color: var(--color-primary-dark);
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+        .event-listing-card .view-details-btn:hover {
+            background-color: var(--color-primary-light);
+        }
+        .event-listing-card .event-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .event-listing-card .capacity-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .load-more-btn {
+            background-color: #f0f2f5;
+            color: #4a00e0;
+            border: 2px solid #4a00e0;
+            padding: 12px 30px;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .load-more-btn:hover {
+            background-color: #4a00e0;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(74, 0, 224, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* Above sticky header and dropdown */
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease-in-out;
+        }
+        .modal-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            width: 98vw; /* Take 98% of viewport width */
+            height: 98vh; /* Take 98% of viewport height */
+            max-width: none; /* Remove max-width constraint */
+            max-height: none; /* Remove max-height constraint */
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto; /* Ensure scrolling if content overflows */
+        }
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+        .modal-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #718096;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .modal-close-btn:hover {
+            color: #333;
+        }
+        .modal-confirm-btn {
+            background-color: var(--color-primary-dark);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .modal-confirm-btn:hover {
+            background-color: var(--color-primary-light);
+        }
+
+        /* Modal specific styles for details */
+        .modal-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .modal-detail-row:last-child {
+            border-bottom: none;
+        }
+        .modal-detail-label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        .modal-detail-value {
+            color: #2d3748;
+        }
+        .modal-amenities-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Modal Image Gallery Styles */
+        .modal-image-gallery {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+        }
+        .modal-main-image-container {
+            flex: 2; /* Takes more space */
+            min-width: 250px; /* Minimum width for main image */
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .modal-main-image {
+            width: 100%;
+            height: 200px; /* Fixed height for main image */
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .modal-thumbnail-container {
+            flex: 1; /* Takes less space */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 150px; /* Minimum width for thumbnails */
+        }
+        .modal-thumbnail {
+            width: 100%;
+            height: 95px; /* Fixed height for thumbnails */
+            object-fit: cover;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .modal-thumbnail-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .modal-thumbnail:hover .modal-thumbnail-overlay {
+            opacity: 1;
+        }
+        .modal-amenity-check {
+            color: #38a169; /* Green for checkmark */
+        }
+        .modal-amenity-cross {
+            color: #e53e3e; /* Red for cross */
+        }
+
+
+        @media (max-width: 768px) {
+            .header .nav-links {
+                display: none; /* Hide desktop nav on mobile */
+                flex-direction: column;
+                position: absolute;
+                top: 60px; /* Below header */
+                left: 0;
+                width: 100%;
+                background: linear-gradient(90deg, var(--color-primary-dark), var(--color-primary-light)); /* Updated for mobile nav background */
+                padding: 10px 20px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                z-index: 100;
+            }
+            .header .nav-links.active {
+                display: flex; /* Show when active */
+            }
+            .header .nav-links a {
+                padding: 10px 0;
+                border-bottom: 1px solid rgba(255,255,255,0.2);
+            }
+            .header .nav-links a:last-child {
+                border-bottom: none;
+            }
+            .mobile-nav-toggle {
+                display: block; /* Show toggle button */
+                font-size: 24px;
+                cursor: pointer;
+            }
+            .header {
+                padding: 15px 20px;
+            }
+            .header .logo-section {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .modal-content .flex-col.md\:flex-row {
+                flex-direction: column; /* Stack columns on small screens */
+            }
+            .modal-content .md\:w-1\/2 {
+                width: 100%;
+            }
+            .modal-image-gallery {
+                flex-direction: column; /* Stack images vertically on small screens */
+            }
+            .modal-main-image-container,
+            .modal-thumbnail-container {
+                flex: none; /* Remove flex sizing */
+                width: 100%; /* Full width */
+            }
+            .modal-main-image {
+                height: 180px; /* Adjust height for mobile */
+            }
+            .modal-thumbnail {
+                height: 100px; /* Adjust height for mobile */
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+    <div class="container mx-auto px-4 py-10">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 bg-primary text-white p-4 rounded-lg shadow-md sticky-header">
+            <div class="flex items-center gap-4">
+                <img src="https://placehold.co/60x60?text=O" alt="Omwhi Logo" class="h-8 w-8 rounded-full bg-white p-1" />
+                <span class="text-xl font-bold">Omhwi</span>
+            </div>
+            <!-- Mobile Navigation Toggle -->
+            <div class="md:hidden mobile-nav-toggle" id="mobile-menu-button">
+                <i class="fas fa-bars"></i>
+            </div>
+            <nav class="hidden md:block" id="main-nav-links">
+                <ul class="flex space-x-4">
+                    <li><a href="#" class="hover:text-indigo-200">Home</a></li>
+                    <li><a href="#" class="hover:text-indigo-200">Our Services</a></li>
+                    <li><a href="#" class="hover:text-indigo-200">Portfolio</a></li>
+                    <li><a href="#" class="hover:text-indigo-200">About</a></li>
+                    <li><a href="#" class="hover:text-indigo-200">News</a></li>
+                    <li><a href="#" class="hover:text-indigo-200">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="hidden md:block">
+                <a href="#" class="bg-white text-primary px-4 py-2 rounded-full hover:bg-indigo-200 transition">Login</a>
+            </div>
+            <div class="md:hidden">
+                <a href="#" class="text-white">
+                    <i class="fas fa-user-circle text-2xl"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Search Section -->
+            <section class="mb-8 p-6 bg-primary rounded-lg shadow-md text-white">
+                <h1 class="text-3xl md:text-4xl font-bold mb-2">Find your location</h1>
+                <p class="text-lg md:text-xl mb-4">City, Property Name, Location</p>
+                <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
+                    <div class="relative flex-grow w-full md:w-auto">
+                        <input type="text" placeholder="Search" class="search-bar-input text-gray-800" />
+                        <button type="submit" class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                            <i class="fas fa-search text-gray-600"></i>
+                        </button>
+                        <button type="button" class="absolute right-12 top-1/2 transform -translate-y-1/2">
+                            <i class="fas fa-microphone text-gray-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="flex flex-col">
+                        <label for="location" class="block text-sm font-medium mb-1">Location</label>
+                        <div class="relative">
+                            <select id="location" class="filter-input pr-10">
+                                <option value="Bengaluru" selected>Bengaluru, India</option>
+                                <option value="Mumbai">Mumbai, India</option>
+                                <option value="Delhi">Delhi, India</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="check-in" class="block text-sm font-medium mb-1">Check-in</label>
+                        <input id="check-in" type="date" class="filter-input" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="check-out" class="block text-sm font-medium mb-1">Check-out</label>
+                        <input id="check-out" type="date" class="filter-input" />
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="guests" class="block text-sm font-medium mb-1">Guests</label>
+                        <div class="relative">
+                            <select id="guests" class="filter-input pr-10">
+                                <option value="">Select Seat Capacity</option>
+                                <option value="10">10 Guests</option>
+                                <option value="20">20 Guests</option>
+                                <option value="50">50 Guests</option>
+                                <option value="other">Other (Manual Input)</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"></i>
+                        </div>
+                        <div id="manual-guest-input" class="mt-2" style="display: none;">
+                            <input type="number" placeholder="Enter Capacity" min="1" class="filter-input" />
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label for="price" class="block text-sm font-medium mb-1">Price</label>
+                        <div class="relative">
+                            <select id="price" class="filter-input pr-10">
+                                <option value="0-5000">Rs 0-5000</option>
+                                <option value="5000-10000">Rs 5000-Rs10K</option>
+                                <option value="10000-20000">Rs 10K-Rs20K</option>
+                            </select>
+                            <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-white pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories -->
+            <section class="mb-8 p-6 bg-white rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-4 text-center text-gray-800">Categories</h2>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button class="category-badge bg-gray-500 active" data-category="All">All</button>
+                    <button class="category-badge bg-blue-500" data-category="Birthdays">Birthdays</button>
+                    <button class="category-badge bg-green-500" data-category="Weddings">Weddings</button>
+                    <button class="category-badge bg-purple-500" data-category="Workshops">Workshops</button>
+                    <button class="category-badge bg-yellow-500" data-category="Conferences">Conferences</button>
+                    <button class="category-badge bg-orange-500" data-category="Business Meet">Business Meet</button>
+                    <button class="category-badge bg-pink-500" data-category="Startup Meet">Startup Meet</button>
+                    <button class="category-badge bg-teal-500" data-category="Concerts">Concerts</button>
+                    <button class="category-badge bg-indigo-500" data-category="Sports">Sports</button>
+                    <button class="category-badge bg-red-500" data-category="Food & Dining">Food & Dining</button>
+                    <button class="category-badge bg-cyan-500" data-category="Party">Party</button>
+                    <button class="category-badge bg-lime-500" data-category="Art & Culture">Art & Culture</button>
+                </div>
+            </section>
+
+            <!-- Popular Events Section (New) -->
+            <section class="my-8 p-6 bg-white rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Popular Events</h2>
+                <div id="popular-events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Event Listing Cards will be dynamically inserted here -->
+                </div>
+                <div class="text-center mt-8">
+                    <button class="load-more-btn">Load More Events</button>
+                </div>
+            </section>
+
+            <!-- What's New Section -->
+            <section class="my-8 p-6 bg-gray-100 rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">What's New</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- What's New Card 1 -->
+                    <div class="whats-new-card">
+                        <img src="https://placehold.co/400x220/8e2de2/ffffff?text=New+Hotels" alt="New Hotels" />
+                        <div class="trip-com-tag">Trip.com Super Offer</div>
+                        <div class="overlay-text">
+                            <h3>Up to 20% OFF on New Hotels</h3>
+                            <p class="text-sm">Grab New Stays</p>
+                            <button class="book-now-btn">Book Now</button>
+                        </div>
+                    </div>
+                    <!-- What's New Card 2 -->
+                    <div class="whats-new-card">
+                        <img src="https://placehold.co/400x220/4a00e0/ffffff?text=Brand+Hotel+Offers" alt="Brand Hotel Offers" />
+                        <div class="overlay-text">
+                            <h3>Brand Hotel Offers</h3>
+                            <p class="text-sm">UP TO <span class="text-pink-400">15% OFF</span></p>
+                            <button class="book-now-btn">Book Now</button>
+                        </div>
+                    </div>
+                    <!-- What's New Card 3 -->
+                    <div class="whats-new-card">
+                        <img src="https://placehold.co/400x220/ff4081/ffffff?text=Time+to+Travel" alt="Time to Travel" />
+                        <div class="trip-com-tag">Trip.com</div>
+                        <div class="overlay-text">
+                            <h3>TIME TO TRAVEL!</h3>
+                            <p class="text-sm">Deals that open up a world of travel</p>
+                            <button class="book-now-btn">Book Now</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Popular Properties Worldwide Section -->
+            <section class="my-8 p-6 bg-white rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Popular Properties Worldwide</h2>
+                <div class="flex justify-center mb-6">
+                    <button class="px-6 py-2 rounded-full bg-primary text-white text-lg font-semibold mx-2 tab-button" data-city="Shanghai">Shanghai</button>
+                    <button class="px-6 py-2 rounded-full border border-gray-300 text-gray-700 text-lg font-semibold mx-2 hover:bg-gray-100 tab-button" data-city="Beijing">Beijing</button>
+                    <button class="px-6 py-2 rounded-full border border-gray-300 text-gray-700 text-lg font-semibold mx-2 hover:bg-gray-100 tab-button" data-city="Guangzhou">Guangzhou</button>
+                </div>
+                <div id="worldwide-properties-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Popular Worldwide Venue Cards will be dynamically inserted here -->
+                </div>
+                <div class="text-center mt-8">
+                    <a href="#" class="text-primary font-semibold hover:underline">Read Reviews <i class="fas fa-arrow-right ml-2"></i></a>
+                </div>
+            </section>
+
+            <!-- Popular Cities in India Section (Updated) -->
+            <section class="my-8 p-6 bg-white rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Popular Cities in India</h2>
+                <div class="flex justify-center mb-6">
+                    <button class="px-6 py-2 rounded-full bg-primary text-white text-lg font-semibold mx-2">New Delhi</button>
+                    <button class="px-6 py-2 rounded-full border border-gray-300 text-gray-700 text-lg font-semibold mx-2 hover:bg-gray-100">Mumbai</button>
+                    <button class="px-6 py-2 rounded-full border border-gray-300 text-gray-700 text-lg font-semibold mx-2 hover:bg-gray-100">Bengaluru</button>
+                    <button class="px-6 py-2 rounded-full border border-gray-300 text-gray-700 text-lg font-semibold mx-2 hover:bg-gray-100">Chennai</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- City Card 1 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/abcdef/000000?text=New+Delhi" alt="New Delhi" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">New Delhi</h3>
+                            <p class="text-sm text-gray-600">546 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 2 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/fedcba/000000?text=Mumbai" alt="Mumbai" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Mumbai</h3>
+                            <p class="text-sm text-gray-600">730 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 3 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/cbaefd/000000?text=Bengaluru" alt="Bengaluru" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Bengaluru</h3>
+                            <p class="text-sm text-gray-600">974 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 4 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/fedcba/000000?text=Chennai" alt="Chennai" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Chennai</h3>
+                            <p class="text-sm text-gray-600">431 hotels</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Popular Cities Worldwide Section -->
+            <section class="my-8 p-6 bg-white rounded-lg shadow-md">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Popular Cities Worldwide</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- City Card 1 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/abcdef/000000?text=Shanghai" alt="Shanghai" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Shanghai</h3>
+                            <p class="text-sm text-gray-600">7,375 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 2 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/fedcba/000000?text=Beijing" alt="Beijing" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Beijing</h3>
+                            <p class="text-sm text-gray-600">6,033 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 3 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/cbaefd/000000?text=Guangzhou" alt="Guangzhou" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Guangzhou</h3>
+                            <p class="text-sm text-gray-600">5,438 hotels</p>
+                        </div>
+                    </div>
+                    <!-- City Card 4 -->
+                    <div class="popular-city-card">
+                        <img src="https://placehold.co/400x150/fedcba/000000?text=Bangkok" alt="Bangkok" />
+                        <div class="p-4">
+                            <h3 class="font-bold text-gray-800 mb-1">Bangkok</h3>
+                            <p class="text-sm text-gray-600">2,361 hotels</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Check Availability Modal -->
+    <div id="availability-modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+            <h3 class="text-2xl font-bold text-gray-800 mb-4" id="modal-venue-name"></h3>
+            
+            <!-- Image Gallery Section -->
+            <div class="modal-image-gallery mb-6">
+                <div class="modal-main-image-container">
+                    <img id="modal-main-venue-image" src="" alt="Venue Main Image" class="modal-main-image">
+                </div>
+                <div class="modal-thumbnail-container">
+                    <div class="modal-thumbnail">
+                        <img src="https://placehold.co/400x220/cccccc/000000?text=Thumbnail+1" alt="Thumbnail 1" class="w-full h-full object-cover rounded-md">
+                        <div class="modal-thumbnail-overlay">View</div>
+                    </div>
+                    <div class="modal-thumbnail">
+                        <img src="https://placehold.co/400x220/cccccc/000000?text=Thumbnail+2" alt="Thumbnail 2" class="w-full h-full object-cover rounded-md">
+                        <div class="modal-thumbnail-overlay">+537 Guest Photos</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Left Column: Additional Features -->
+                <div class="md:w-1/2">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Additional Features:</h4>
+                    <div id="modal-additional-features-container" class="space-y-2 text-sm text-gray-700 mb-4">
+                        <!-- Features will be dynamically loaded here -->
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                        <span class="font-bold text-base text-gray-800">Total Additional Features:</span>
+                        <span id="modal-features-total" class="font-bold text-lg text-primary">₹0</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Venue Details & Availability -->
+                <div class="md:w-1/2">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Venue Details:</h4>
+                    <div class="mb-4 space-y-2">
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Location:</span>
+                            <span id="modal-venue-location" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Capacity:</span>
+                            <span id="modal-venue-capacity" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Rating:</span>
+                            <span id="modal-venue-rating" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Hourly Rate:</span>
+                            <span id="modal-venue-hourly-rate" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Daily Rate:</span>
+                            <span id="modal-venue-daily-rate" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Suitable For:</span>
+                            <span id="modal-venue-suitable-for" class="modal-detail-value"></span>
+                        </div>
+                        <div class="modal-detail-row">
+                            <span class="modal-detail-label">Free Cancellation:</span>
+                            <span id="modal-venue-free-cancellation" class="modal-detail-value"></span>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-700 mb-4">
+                        Availability for: <span id="modal-check-in-date" class="font-semibold"></span> to <span id="modal-check-out-date" class="font-semibold"></span>
+                    </p>
+                    <p class="text-lg text-gray-800 mb-6">
+                        <i class="fas fa-info-circle text-blue-500 mr-2"></i> Status: <span id="modal-availability-status" class="font-bold text-green-600">Available</span>
+                    </p>
+
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Key Amenities:</h4>
+                    <div id="modal-venue-amenities" class="modal-amenities-list mb-6">
+                        <!-- Amenities will be dynamically loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall Total and Confirm Booking Button -->
+            <div class="mt-6 pt-6 border-t border-gray-200 flex justify-between items-center">
+                <span class="font-bold text-xl text-gray-800">Overall Total:</span>
+                <span id="modal-overall-total" class="font-bold text-2xl text-purple-700">₹0</span>
+                <button id="modal-confirm-booking-btn" class="modal-confirm-btn">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Guest capacity manual input logic
+            const guestsSelect = document.getElementById('guests');
+            const manualGuestInputDiv = document.getElementById('manual-guest-input');
+            const manualGuestInputField = manualGuestInputDiv.querySelector('input');
+
+            guestsSelect.addEventListener('change', function() {
+                if (this.value === 'other') {
+                    manualGuestInputDiv.style.display = 'block';
+                    manualGuestInputField.focus();
+                } else {
+                    manualGuestInputDiv.style.display = 'none';
+                    manualGuestInputField.value = ''; // Clear value when hidden
+                }
+            });
+
+            // Mobile navigation toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mainNavLinks = document.getElementById('main-nav-links');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mainNavLinks.classList.toggle('active');
+            });
+
+            // Popular Properties Worldwide tab logic
+            const worldwidePropertiesGrid = document.getElementById('worldwide-properties-grid');
+            const worldwideTabButtons = document.querySelectorAll('.tab-button');
+
+            // Exchange rate for USD to INR
+            const USD_TO_INR_RATE = 83.5; // Approximate rate
+
+            const worldwidePropertiesData = {
+                "Shanghai": [
+                    {
+                        img: "https://placehold.co/400x220/cccccc/000000?text=Shanghai+Hotel+1",
+                        rating: "8.3/10",
+                        reviews: "14,951 reviews",
+                        name: "Da Zhong Airport Hotel",
+                        location: "No.6001 Yingbin Avenue | 32.84KM from city center",
+                        priceUsd: 76 // Store price as number for calculation
+                    },
+                    {
+                        img: "https://placehold.co/400x220/cccccc/000000?text=Shanghai+Hotel+2",
+                        rating: "9.1/10",
+                        reviews: "4,358 reviews",
+                        name: "Radisson Collection Hyland Shanghai",
+                        location: "No.505 East Nanjing Road (2 | F Check in) | 0.9KM from city center",
+                        priceUsd: 101
+                    },
+                    {
+                        img: "https://placehold.co/400x220/cccccc/000000?text=Shanghai+Hotel+3",
+                        rating: "8.4/10",
+                        reviews: "8,452 reviews",
+                        name: "Dayin International Youth Hostel (East Nanjing Road & The...",
+                        location: "No.98 Liuhe Road | 0.68KM from city center",
+                        priceUsd: 18
+                    },
+                    {
+                        img: "https://placehold.co/400x220/cccccc/000000?text=Shanghai+Hotel+4",
+                        rating: "9.3/10",
+                        reviews: "4,267 reviews",
+                        name: "Meta Tree Hotel, People's Square, City Center in Shangha...",
+                        location: "No.20 Lane 155, Weihai Road | 0.63KM from city center",
+                        priceUsd: 62
+                    }
+                ],
+                "Beijing": [
+                    {
+                        img: "https://placehold.co/400x220/abcdef/000000?text=Beijing+Hotel+1",
+                        rating: "8.5/10",
+                        reviews: "5,123 reviews",
+                        name: "The Great Wall Hotel Beijing",
+                        location: "No.10 North Dongsanhuan Road, Chaoyang District",
+                        priceUsd: 120
+                    },
+                    {
+                        img: "https://placehold.co/400x220/fedcba/000000?text=Beijing+Hotel+2",
+                        rating: "8.8/10",
+                        reviews: "3,987 reviews",
+                        name: "Grand Hyatt Beijing",
+                        location: "1 East Chang An Avenue, Dongcheng District",
+                        priceUsd: 150
+                    },
+                    {
+                        img: "https://placehold.co/400x220/cbaefd/000000?text=Beijing+Hotel+3",
+                        rating: "9.0/10",
+                        reviews: "2,500 reviews",
+                        name: "Hilton Beijing Wangfujing",
+                        location: "8 Wangfujing East Street, Dongcheng District",
+                        priceUsd: 135
+                    },
+                    {
+                        img: "https://placehold.co/400x220/abcdef/000000?text=Beijing+Hotel+4",
+                        rating: "8.1/10",
+                        reviews: "6,789 reviews",
+                        name: "Novotel Beijing Sanyuan",
+                        location: "No. 18 Dongsanhuan North Road, Chaoyang District",
+                        priceUsd: 85
+                    }
+                ],
+                "Guangzhou": [
+                    {
+                        img: "https://placehold.co/400x220/abcdef/000000?text=Guangzhou+Hotel+1",
+                        rating: "8.7/10",
+                        reviews: "3,123 reviews",
+                        name: "Garden Hotel Guangzhou",
+                        location: "368 Huanshi Dong Lu, Yuexiu District",
+                        priceUsd: 95
+                    },
+                    {
+                        img: "https://placehold.co/400x220/fedcba/000000?text=Guangzhou+Hotel+2",
+                        rating: "8.9/10",
+                        reviews: "2,567 reviews",
+                        name: "White Swan Hotel",
+                        location: "1 South Street, Shamian Island, Liwan District",
+                        priceUsd: 110
+                    },
+                    {
+                        img: "https://placehold.co/400x220/cbaefd/000000?text=Guangzhou+Hotel+3",
+                        rating: "8.2/10",
+                        reviews: "4,000 reviews",
+                        name: "Guangzhou Hotel",
+                        location: "199 Haizhu Square, Yuexiu District",
+                        priceUsd: 70
+                    },
+                    {
+                        img: "https://placehold.co/400x220/abcdef/000000?text=Guangzhou+Hotel+4",
+                        rating: "8.6/10",
+                        reviews: "1,987 reviews",
+                        name: "Four Seasons Hotel Guangzhou",
+                        location: "5 Zhujiang West Road, Tianhe District",
+                        priceUsd: 200
+                    }
+                ]
+            };
+
+            function renderWorldwideProperties(city) {
+                worldwidePropertiesGrid.innerHTML = ''; // Clear existing cards
+                const properties = worldwidePropertiesData[city];
+
+                properties.forEach(prop => {
+                    // Convert USD price to INR
+                    const priceInInr = (prop.priceUsd * USD_TO_INR_RATE).toLocaleString('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
+                        minimumFractionDigits: 0, // No decimal places for simplicity
+                        maximumFractionDigits: 0
+                    });
+
+                    const card = document.createElement('div');
+                    card.className = 'popular-venue-card';
+                    card.innerHTML = `
+                        <img src="${prop.img}" alt="${prop.name}" />
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-semibold">${prop.rating}</span>
+                                <div class="rating-stars">
+                                    ${generateStarIcons(prop.rating)}
+                                </div>
+                                <span class="text-sm text-gray-600">${prop.reviews}</span>
+                            </div>
+                            <h3 class="font-bold text-gray-800 mb-1">${prop.name}</h3>
+                            <p class="text-sm text-gray-600 mb-2">${prop.location}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="price-info">From ${priceInInr}</span>
+                                <a href="#" class="read-reviews-link">Read Reviews <i class="fas fa-arrow-right text-sm ml-1"></i></a>
+                            </div>
+                        </div>
+                    `;
+                    worldwidePropertiesGrid.appendChild(card);
+                });
+            }
+
+            function generateStarIcons(ratingText) {
+                const [score, total] = ratingText.split('/').map(parseFloat);
+                const rating = (score / 10) * 5; // Convert X/10 rating to 5-star scale
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= rating) {
+                        starsHtml += '<i class="fas fa-star"></i>';
+                    } else if (i - 0.5 <= rating) {
+                        starsHtml += '<i class="fas fa-star-half-alt"></i>';
+                    } else {
+                        starsHtml += '<i class="far fa-star"></i>';
+                    }
+                }
+                return starsHtml;
+            }
+
+            // Data for Popular Events section
+            const popularEventsData = [
+                {
+                    id: "event1",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Wedding+Event",
+                    tag: "New",
+                    capacity: "140-200",
+                    name: "Elegant Wedding Celebration",
+                    rating: 4.5,
+                    date: "June 28, 2025",
+                    location: "The Grand Hall, Tripura",
+                    reviews: 124,
+                    amenities: ["Catering", "DJ", "Parking"],
+                    price: 150,
+                    hourlyRate: 6000,
+                    dailyRate: 245000,
+                    suitableFor: ["Weddings", "Conferences", "Corporate Events", "Birthday Parties"],
+                    category: "Weddings", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Central AC": true,
+                        "Professional Stage": true,
+                        "Premium Sound System": true,
+                        "Valet Parking": true,
+                        "Candle": true,
+                        "Catering": true,
+                        "DJ": true,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                {
+                    id: "event2",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Royal+Wedding",
+                    tag: "New",
+                    capacity: "200-300",
+                    name: "Royal Wedding Extravaganza",
+                    rating: 4.5,
+                    date: "July 12, 2025",
+                    location: "Ivory Gardens",
+                    reviews: 89,
+                    amenities: ["Catering", "DJ", "Photographer"],
+                    price: 220,
+                    hourlyRate: 10000,
+                    dailyRate: 75000,
+                    suitableFor: ["Weddings", "Cultural Events"],
+                    category: "Weddings", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Garden Area": true,
+                        "Heritage Architecture": true,
+                        "Valet Parking": true,
+                        "Candle": false,
+                        "Catering": true,
+                        "DJ": false,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                {
+                    id: "event3",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Beach+Wedding",
+                    tag: "New",
+                    capacity: "100-150",
+                    name: "Sunset Beach Wedding",
+                    rating: 4.7,
+                    date: "August 5, 2025",
+                    location: "Coral Cove Beach",
+                    reviews: 156,
+                    amenities: ["DJ", "Photographer", "Parking"],
+                    price: 180,
+                    hourlyRate: 4500,
+                    dailyRate: 32000,
+                    suitableFor: ["Conferences", "Workshops", "Seminars", "Business Meet"],
+                    category: "Weddings", // Added category
+                    freeCancellation: false,
+                    status: "Partially Booked",
+                    keyAmenities: {
+                        "Modern AV Setup": true,
+                        "High-speed WiFi": true,
+                        "Presentation Equipment": true,
+                        "Valet Parking": false,
+                        "Candle": false,
+                        "Catering": true,
+                        "DJ": true,
+                        "Photographer": false,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": false
+                    }
+                },
+                {
+                    id: "event4",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Garden+Wedding",
+                    tag: "New",
+                    capacity: "80-120",
+                    name: "Garden Romance Wedding",
+                    rating: 4.6,
+                    date: "September 1, 2025",
+                    location: "Bloom Gardens",
+                    reviews: 92,
+                    amenities: ["Catering", "Florist", "Parking"],
+                    price: 198,
+                    hourlyRate: 8000,
+                    dailyRate: 55000,
+                    suitableFor: ["Corporate Events", "Weddings", "Party"],
+                    category: "Weddings", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Central AC": true,
+                        "Valet Parking": true,
+                        "In-house Catering": true,
+                        "Candle": true,
+                        "Catering": true,
+                        "DJ": true,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                 {
+                    id: "event5",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Mountain+View",
+                    tag: "New",
+                    capacity: "120-200",
+                    name: "Mountain View Ceremony",
+                    rating: 4.9,
+                    date: "October 15, 2025",
+                    location: "Alpine Peaks Resort",
+                    reviews: 78,
+                    amenities: ["Catering", "DJ", "Photographer", "+1"],
+                    price: 250,
+                    hourlyRate: 3000,
+                    dailyRate: 20000,
+                    suitableFor: ["Family Gatherings", "Workshops", "Outdoor Events", "Birthdays"],
+                    category: "Birthdays", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Garden Area": true,
+                        "Swimming Pool": true,
+                        "Outdoor Stage": true,
+                        "Candle": true,
+                        "Catering": false,
+                        "DJ": false,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                {
+                    id: "event6",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Vintage+Glamour",
+                    tag: "New",
+                    capacity: "100-150",
+                    name: "Vintage Glamour Wedding",
+                    rating: 4.5,
+                    date: "November 3, 2025",
+                    location: "Historic Manor House",
+                    reviews: 112,
+                    amenities: ["Catering", "DJ", "Parking"],
+                    price: 200,
+                    hourlyRate: 6000,
+                    dailyRate: 245000,
+                    suitableFor: ["Weddings", "Conferences", "Corporate Events", "Birthday Parties"],
+                    category: "Weddings", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Central AC": true,
+                        "Professional Stage": true,
+                        "Premium Sound System": true,
+                        "Valet Parking": true,
+                        "Candle": true,
+                        "Catering": true,
+                        "DJ": true,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                {
+                    id: "event7",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Luxury+Ballroom",
+                    tag: "New",
+                    capacity: "250-400",
+                    name: "Luxury Ballroom Wedding",
+                    rating: 4.5,
+                    date: "December 10, 2025",
+                    location: "Grand Palace Hotel",
+                    reviews: 65,
+                    amenities: ["Catering", "DJ", "Photographer", "+2"],
+                    price: 350,
+                    hourlyRate: 10000,
+                    dailyRate: 75000,
+                    suitableFor: ["Weddings", "Cultural Events"],
+                    category: "Weddings", // Added category
+                    freeCancellation: true,
+                    status: "Available",
+                    keyAmenities: {
+                        "Garden Area": true,
+                        "Heritage Architecture": true,
+                        "Valet Parking": true,
+                        "Candle": false,
+                        "Catering": true,
+                        "DJ": false,
+                        "Photographer": true,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": true
+                    }
+                },
+                {
+                    id: "event8",
+                    img: "https://placehold.co/400x180/cccccc/000000?text=Intimate+Wedding",
+                    tag: "New",
+                    capacity: "50-100",
+                    name: "Intimate Garden Wedding",
+                    rating: 4.4,
+                    date: "November 22, 2024",
+                    location: "Secret Garden Venue",
+                    reviews: 87,
+                    amenities: ["Catering", "Florist"],
+                    price: 195,
+                    hourlyRate: 4500,
+                    dailyRate: 32000,
+                    suitableFor: ["Conferences", "Workshops", "Seminars", "Business Meet"],
+                    category: "Weddings", // Added category
+                    freeCancellation: false,
+                    status: "Partially Booked",
+                    keyAmenities: {
+                        "Modern AV Setup": true,
+                        "High-speed WiFi": true,
+                        "Presentation Equipment": true,
+                        "Valet Parking": false,
+                        "Candle": false,
+                        "Catering": true,
+                        "DJ": true,
+                        "Photographer": false,
+                        "Decorations": true,
+                        "Sound System": true,
+                        "Lighting": true,
+                        "Live Music": false
+                    }
+                }
+            ];
+
+            const popularEventsGrid = document.getElementById('popular-events-grid');
+            const categoryButtons = document.querySelectorAll('.category-badge');
+
+            function renderPopularEvents(filterCategory = 'All') {
+                popularEventsGrid.innerHTML = ''; // Clear existing cards
+                const filteredEvents = popularEventsData.filter(event => {
+                    return filterCategory === 'All' || event.category === filterCategory;
+                });
+
+                filteredEvents.forEach(event => {
+                    const card = document.createElement('div');
+                    card.className = 'event-listing-card';
+                    card.innerHTML = `
+                        <img src="${event.img}" alt="${event.name}" />
+                        <span class="event-tag">${event.tag}</span>
+                        <span class="capacity-tag">${event.capacity}</span>
+                        <div class="p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="font-bold text-gray-800">${event.name}</h3>
+                                <div class="event-rating-stars">
+                                    ${generateStarIconsEvent(event.rating)}
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-1"><i class="far fa-calendar-alt mr-1"></i> ${event.date}</p>
+                            <p class="text-sm text-gray-600 mb-2"><i class="fas fa-map-marker-alt mr-1"></i> ${event.location}</p>
+                            <p class="text-sm text-gray-600 mb-2"><i class="fas fa-users mr-1"></i> ${event.reviews} reviews</p>
+                            <div class="flex flex-wrap gap-2 text-xs text-gray-500 mb-3">
+                                ${event.amenities.map(amenity => `<span>${amenity}</span>`).join('')}
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="event-price">₹${event.price}</span>
+                                <button class="view-details-btn" data-event-id="${event.id}">View Details</button>
+                            </div>
+                        </div>
+                    `;
+                    popularEventsGrid.appendChild(card);
+                });
+
+                // Add event listeners to newly rendered "View Details" buttons
+                document.querySelectorAll('.view-details-btn').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        const eventId = event.target.dataset.eventId;
+                        const selectedEvent = popularEventsData.find(e => e.id === eventId);
+                        if (selectedEvent) {
+                            showEventDetailsModal(selectedEvent);
+                        }
+                    });
+                });
+            }
+
+            function generateStarIconsEvent(rating) {
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= rating) {
+                        starsHtml += '<i class="fas fa-star"></i>';
+                    } else if (i - 0.5 <= rating) {
+                        starsHtml += '<i class="fas fa-star-half-alt"></i>';
+                    } else {
+                        starsHtml += '<i class="far fa-star"></i>';
+                    }
+                }
+                return starsHtml;
+            }
+
+            // Modal elements
+            const availabilityModalOverlay = document.getElementById('availability-modal-overlay');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalVenueName = document.getElementById('modal-venue-name');
+            const modalCheckInDate = document.getElementById('modal-check-in-date');
+            const modalCheckOutDate = document.getElementById('modal-check-out-date');
+            const modalAvailabilityStatus = document.getElementById('modal-availability-status');
+            const modalConfirmBookingBtn = document.getElementById('modal-confirm-booking-btn');
+
+            // New modal detail elements
+            const modalVenueLocation = document.getElementById('modal-venue-location');
+            const modalVenueCapacity = document.getElementById('modal-venue-capacity');
+            const modalVenueRating = document.getElementById('modal-venue-rating');
+            const modalVenueHourlyRate = document.getElementById('modal-venue-hourly-rate');
+            const modalVenueDailyRate = document.getElementById('modal-venue-daily-rate');
+            const modalVenueSuitableFor = document.getElementById('modal-venue-suitable-for');
+            const modalVenueFreeCancellation = document.getElementById('modal-venue-free-cancellation');
+            const modalVenueAmenities = document.getElementById('modal-venue-amenities');
+            const modalMainVenueImage = document.getElementById('modal-main-venue-image');
+
+            // New modal elements for additional features and totals
+            const modalAdditionalFeaturesContainer = document.getElementById('modal-additional-features-container');
+            const modalFeaturesTotalDisplay = document.getElementById('modal-features-total');
+            const modalOverallTotalDisplay = document.getElementById('modal-overall-total');
+
+            let currentModalEventDailyRate = 0; // Global variable to store the daily rate of the currently displayed event
+
+            function showEventDetailsModal(event) {
+                modalVenueName.textContent = event.name;
+                modalCheckInDate.textContent = event.date; // Using event date for check-in
+                // For check-out, you might need to calculate a day after or use a specific event end date if available
+                // For now, let's just use the same date or leave it blank if not applicable for single-day events.
+                // Or you can add a fixed duration, e.g., "to ${event.date}" if it's a single-day event.
+                modalCheckOutDate.textContent = event.date; // Placeholder for now
+
+                currentModalEventDailyRate = event.dailyRate;
+
+                modalVenueLocation.textContent = event.location;
+                modalVenueCapacity.textContent = event.capacity;
+                modalVenueRating.textContent = `${event.rating.toFixed(1)} (${event.reviews} Reviews)`;
+                modalVenueHourlyRate.textContent = `₹${event.hourlyRate.toLocaleString()}`;
+                modalVenueDailyRate.textContent = `₹${event.dailyRate.toLocaleString()}`;
+                modalVenueSuitableFor.textContent = event.suitableFor.join(', ');
+                modalVenueFreeCancellation.textContent = event.freeCancellation ? 'Yes' : 'No';
+
+                modalMainVenueImage.src = event.img;
+
+                // Clear and populate Key Amenities
+                modalVenueAmenities.innerHTML = '';
+                Object.entries(event.keyAmenities).forEach(([amenity, has]) => {
+                    const amenityItem = document.createElement('div');
+                    amenityItem.className = `flex items-center gap-2 text-sm ${has ? 'text-gray-700' : 'text-gray-500 line-through'}`;
+                    amenityItem.innerHTML = `
+                        <i class="fas ${has ? 'fa-check-circle modal-amenity-check' : 'fa-times-circle modal-amenity-cross'}"></i>
+                        <span>${amenity}</span>
+                    `;
+                    modalVenueAmenities.appendChild(amenityItem);
+                });
+
+                // Clear and populate Additional Features
+                modalAdditionalFeaturesContainer.innerHTML = '';
+                const featuresData = [
+                    { name: "Candle", price: 500 },
+                    { name: "Food Items", price: 10000 },
+                    { name: "DJ", price: 8000 },
+                    { name: "Photographer", price: 15000 },
+                    { name: "Decorations", price: 12000 },
+                    { name: "Sound System", price: 7000 },
+                    { name: "Lighting", price: 6000 },
+                    { name: "Valet Parking", price: 3000 },
+                    { name: "Live Music", price: 20000 }
+                ];
+
+                featuresData.forEach(feature => {
+                    const featureDiv = document.createElement('div');
+                    featureDiv.className = 'flex justify-between items-center';
+                    featureDiv.innerHTML = `
+                        <div>
+                            <input type="checkbox" id="modal-feature-${feature.name.toLowerCase().replace(/\s/g, '-')}"
+                                   name="modal-additional-features" value="${feature.name}" data-price="${feature.price}">
+                            <label for="modal-feature-${feature.name.toLowerCase().replace(/\s/g, '-')}" class="ml-2">${feature.name}</label>
+                        </div>
+                        <span class="text-xs text-gray-500">₹${feature.price.toLocaleString()}</span>
+                    `;
+                    modalAdditionalFeaturesContainer.appendChild(featureDiv);
+                    featureDiv.querySelector('input[type="checkbox"]').addEventListener('change', calculateModalTotals);
+                });
+
+                // Set availability status
+                if (event.status === "Available") {
+                    modalAvailabilityStatus.textContent = "Available";
+                    modalAvailabilityStatus.classList.remove('text-red-600', 'text-orange-600');
+                    modalAvailabilityStatus.classList.add('text-green-600');
+                } else if (event.status === "Partially Booked") {
+                    modalAvailabilityStatus.textContent = "Partially Booked";
+                    modalAvailabilityStatus.classList.remove('text-green-600', 'text-red-600');
+                    modalAvailabilityStatus.classList.add('text-orange-600');
+                } else {
+                    modalAvailabilityStatus.textContent = "Not Available";
+                    modalAvailabilityStatus.classList.remove('text-green-600', 'text-orange-600');
+                    modalAvailabilityStatus.classList.add('text-red-600');
+                }
+                
+                calculateModalTotals(); // Initial calculation
+                availabilityModalOverlay.classList.add('show');
+            }
+
+            function hideAvailabilityModal() {
+                availabilityModalOverlay.classList.remove('show');
+            }
+
+            modalCloseBtn.addEventListener('click', hideAvailabilityModal);
+            availabilityModalOverlay.addEventListener('click', (event) => {
+                if (event.target === availabilityModalOverlay) {
+                    hideAvailabilityModal();
+                }
+            });
+
+            modalConfirmBookingBtn.addEventListener('click', () => {
+                console.log("Booking confirmed!");
+                hideAvailabilityModal();
+            });
+
+            function calculateModalTotals() {
+                let selectedFeaturesTotal = 0;
+                const modalFeatureCheckboxes = modalAdditionalFeaturesContainer.querySelectorAll('input[name="modal-additional-features"]');
+
+                modalFeatureCheckboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        const price = parseInt(checkbox.dataset.price);
+                        if (!isNaN(price)) {
+                            selectedFeaturesTotal += price;
+                        }
+                    }
+                });
+
+                modalFeaturesTotalDisplay.textContent = `₹${selectedFeaturesTotal.toLocaleString()}`;
+                modalOverallTotalDisplay.textContent = `₹${(currentModalEventDailyRate + selectedFeaturesTotal).toLocaleString()}`;
+            }
+
+            // Add event listeners to category buttons
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove 'active' class from all category buttons
+                    categoryButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    // Add 'active' class to the clicked button
+                    this.classList.add('active');
+
+                    const selectedCategory = this.dataset.category;
+                    renderPopularEvents(selectedCategory);
+                });
+            });
+
+
+            // Initial render calls
+            renderWorldwideProperties("Shanghai");
+            renderPopularEvents(); // Render all events initially
+        });
+    </script>
+</body>
+</html>
